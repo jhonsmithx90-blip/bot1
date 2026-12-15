@@ -1,0 +1,81 @@
+{
+
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  "name": "telegram-group-guard-bot",
+
+  "main": "worker.js",
+
+  "compatibility_date": "2026-01-01",
+
+  "observability": {
+
+    "enabled": true
+
+  },
+
+  // Non-sensitive runtime variables
+
+  "vars": {
+
+    "MANDATORY_CHANNEL_USERNAME": "@globalizationbd",
+
+    "MANDATORY_CHANNEL_URL": "https://t.me/globalizationbd",
+
+    "CHANNEL_CACHE_TTL_SECONDS": "120",
+
+    "MAX_DURATION_DAYS": "365",
+
+    "DEFAULT_CAPTCHA_TIMEOUT_SECONDS": "180"
+
+  },
+
+  // Existing Cloudflare KV Namespace binding:
+
+  // If your existing BOT* KV binding has a different name, replace "BOT_KV" with your exact binding name
+
+  // and replace "<YOUR_EXISTING_KV_NAMESPACE_ID>" with your real KV Namespace ID.
+
+  "kv_namespaces": [
+
+    {
+
+      "binding": "BOT_KV",
+
+      "id": "<YOUR_EXISTING_KV_NAMESPACE_ID>"
+
+    }
+
+  ],
+
+  // Recommended: Cloudflare D1 Database for strict consistency on warnings, actions & logs.
+
+  // Tables are created automatically by worker.js on first run (no separate schema.sql needed).
+
+  // Run `npx wrangler d1 create telegram-group-guard-db` and paste the database_id below,
+
+  // OR remove this d1_databases block temporarily to run using your existing BOT* KV binding alone.
+
+  "d1_databases": [
+
+    {
+
+      "binding": "DB",
+
+      "database_name": "telegram-group-guard-db",
+
+      "database_id": "<YOUR_D1_DATABASE_ID>"
+
+    }
+
+  ],
+
+  // Cron Trigger: processes expired warnings, temp mutes, temp bans, restrictions & CAPTCHAs every minute
+
+  "triggers": {
+
+    "crons": ["* * * * *"]
+
+  }
+
+}
